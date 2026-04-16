@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Настольная игра: Сокровища фольклора — 80 вопросов с пояснениями</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(145deg, #1f4d2e 0%, #0e2b1a 100%);
+            font-family: 'Segoe UI', 'Roboto', 'Lora', 'Georgia', serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .game-container {
+            max-width: 1100px;
+            width: 100%;
+            background: #fef5e6;
+            background-image: radial-gradient(circle at 10% 20%, rgba(240, 220, 170, 0.4) 2%, transparent 2.5%);
+            background-size: 28px 28px;
+            border-radius: 70px 70px 60px 60px;
+            box-shadow: 0 30px 40px rgba(0, 0, 0, 0.5), inset 0 1px 3px rgba(255, 245, 200, 0.9);
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        .game-header {
+            background: linear-gradient(135deg, #a56228, #6e3c14);
+            padding: 20px 25px;
+            text-align: center;
+            border-bottom: 5px solid #efcd82;
+        }
+
+        .game-header h1 {
+            margin: 0;
+            font-size: 1.9rem;
+            letter-spacing: 2px;
+            color: #fff0c0;
+            text-shadow: 3px 3px 0 #472808;
+            font-family: 'Georgia', serif;
+        }
+
+        .game-header p {
+            margin: 8px 0 0;
+            color: #ffe6aa;
+            font-style: italic;
+            font-weight: bold;
+        }
+
+        .nav-bar {
+            background: #e7cfaa;
+            padding: 12px 25px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            border-bottom: 2px solid #bf8f4a;
+            flex-wrap: wrap;
+        }
+
+        .back-btn {
+            background: #5e3a1f;
+            border: none;
+            color: #ffefcf;
+            font-size: 1.1rem;
+            font-weight: bold;
+            padding: 8px 18px;
+            border-radius: 40px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.1s linear;
+            font-family: inherit;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .back-btn:hover {
+            background: #8b582e;
+            transform: scale(0.97);
+        }
+
+        .block-title {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #3b2a17;
+            background: #fff2df;
+            padding: 5px 20px;
+            border-radius: 50px;
+            display: inline-block;
+        }
+
+        .question-counter {
+            margin-left: auto;
+            background: #4f321a;
+            color: #ffeaac;
+            padding: 6px 18px;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .blocks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 25px;
+            padding: 40px 35px;
+        }
+
+        .block-card {
+            background: #faeecd;
+            border-radius: 50px;
+            padding: 30px 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 3px solid #dba450;
+            box-shadow: 0 10px 12px rgba(0,0,0,0.2);
+        }
+
+        .block-card:hover {
+            background: #ffdfaa;
+            transform: translateY(-5px);
+            border-color: #b46f2a;
+        }
+
+        .block-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            background: #a6682c;
+            display: inline-block;
+            width: 70px;
+            height: 70px;
+            line-height: 70px;
+            border-radius: 50%;
+            color: white;
+            margin-bottom: 15px;
+            box-shadow: inset 0 -2px 0 #4d2b0e, 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .block-title-large {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: #4a2c12;
+        }
+
+        .block-desc {
+            font-size: 0.9rem;
+            color: #6b4a25;
+            margin-top: 10px;
+        }
+
+        .quiz-area {
+            padding: 30px 30px 20px 30px;
+        }
+
+        .question-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2c2416;
+            background: #fff5e8;
+            padding: 20px 25px;
+            border-radius: 65px;
+            margin-bottom: 30px;
+            box-shadow: inset 0 0 0 2px #f8e2be, 0 8px 12px rgba(0,0,0,0.1);
+            border-left: 12px solid #c2813b;
+            line-height: 1.3;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .option-btn {
+            background: #f5e8cf;
+            border: 3px solid #ca984b;
+            border-radius: 100px;
+            padding: 14px 20px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-family: inherit;
+            color: #3a2a18;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: #ffe2a4;
+            transform: scale(1.01);
+            border-color: #aa6f2c;
+        }
+
+        .option-prefix {
+            font-weight: 800;
+            background: #bc7f3a;
+            width: 38px;
+            height: 38px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            color: white;
+            font-size: 1.3rem;
+        }
+
+        .answer-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.75);
+            backdrop-filter: blur(3px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .answer-card {
+            background: #fff7e8;
+            max-width: 520px;
+            width: 90%;
+            border-radius: 64px;
+            text-align: center;
+            padding: 30px 25px 35px;
+            box-shadow: 0 25px 40px black;
+            border: 2px solid #e6bc7e;
+        }
+
+        .answer-icon {
+            font-size: 5rem;
+        }
+
+        .answer-title {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .answer-message {
+            font-size: 1rem;
+            background: #f2e2c0;
+            border-radius: 40px;
+            padding: 12px;
+            margin: 20px 0;
+            line-height: 1.4;
+        }
+
+        .modal-button-group {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .next-button, .menu-button-modal {
+            background: #6f4e2e;
+            border: none;
+            color: white;
+            font-size: 1rem;
+            font-weight: bold;
+            padding: 10px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.1s;
+            font-family: inherit;
+        }
+
+        .menu-button-modal {
+            background: #9b6a3e;
+        }
+
+        .next-button:hover, .menu-button-modal:hover {
+            background: #8b623f;
+            transform: scale(0.97);
+        }
+
+        .finish-panel {
+            text-align: center;
+            padding: 40px 25px;
+            background: #fff0da;
+            border-radius: 60px;
+            margin: 20px;
+        }
+
+        .restart-btn {
+            background: #b4622a;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 50px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            margin: 8px;
+        }
+
+        footer {
+            background: #dbbc87;
+            text-align: center;
+            padding: 12px;
+            font-size: 0.8rem;
+            color: #33200c;
+        }
+
+        @media (max-width: 680px) {
+            .question-text {
+                font-size: 1.1rem;
+            }
+            .blocks-grid {
+                grid-template-columns: 1fr;
+                padding: 25px;
+            }
+            .nav-bar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .question-counter {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container" id="gameRoot">
+    <div class="game-header">
+        <h1>📖 СКАЗ & БЫЛИНА 🐉</h1>
+        <p>80 вопросов • 7 блоков • Эпосы, традиции, легенды и загадки народов России</p>
+    </div>
+    <div id="dynamicContent"></div>
+    <footer>🧙‍♂️ Устное народное творчество • Настольная викторина • Каждый заход — новая случайная последовательность</footer>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    //  ПОЛНЫЙ СПИСОК ВОПРОСОВ (80 шт.) — с краткими пояснениями из документов
+    // --------------------------------------------------------------
+    const MAIN_BLOCKS_RAW = [
+        { // БЛОК 1 (11 вопросов)
+            name: "Блок вопросов 1",
+            questions: [
+                { text: "Как на Русском Севере сами исполнители называли былины?", options: ["Новеллы", "Старины", "Баллады", "Побаски"], correct: 1, explanation: "На Русском Севере былины именовали «старинами»." },
+                { text: "Под аккомпанемент какого инструмента исполняли былины?", options: ["Баян", "Домра", "Гусли", "Рожок"], correct: 2, explanation: "Гусли — древний струнный инструмент, под который пели былины." },
+                { text: "Как называется якутский героический эпос — шедевр ЮНЕСКО?", options: ["Манас", "Олонхо", "Джангар", "Калевала"], correct: 1, explanation: "Олонхо в 2005 году признан шедевром нематериального наследия ЮНЕСКО." },
+                { text: "Как в якутском эпосе называют сказителей, поющих сутками?", options: ["Акыны", "Олонхосуты", "Бакши", "Гусляры"], correct: 1, explanation: "Олонхосуты — певцы-импровизаторы, исполнявшие олонхо по несколько ночей." },
+                { text: "Как называется традиционное жилище народов Чукотки, покрытое оленьими шкурами?", options: ["Чум", "Яранга", "Иглу"], correct: 1, explanation: "Яранга — переносное жилище чукчей и коряков из оленьих шкур." },
+                { text: "Какой народ России празднует Новый год по лунному календарю (Сагаалган)?", options: ["Татары", "Буряты", "Карелы"], correct: 1, explanation: "Сагаалган — буддийский Новый год у бурят, калмыков и тувинцев." },
+                { text: "Что такое «калым»?", options: ["Мясное блюдо", "Выкуп за невесту", "Головной убор"], correct: 1, explanation: "Калым — плата за невесту, традиция многих народов России." },
+                { text: "Как называется эпический сказитель у алтайцев?", options: ["Кайчи", "Олонхосут", "Акын"], correct: 0, explanation: "Кайчи — алтайский сказитель, исполняющий героический эпос горловым пением." },
+                { text: "Какой музыкальный инструмент сопровождает исполнение калмыцкого эпоса «Джангар»?", options: ["Домбра", "Хомус", "Гусли"], correct: 0, explanation: "Домбра — двухструнный щипковый инструмент, традиционный для калмыцкого эпоса." },
+                { text: "Как в мордовской мифологии называется злой дух, насылающий болезни?", options: ["Варда", "Шайтан", "Усыня"], correct: 0, explanation: "Варда — в мордовской мифологии злой дух, насылающий болезни (лихорадку)." },
+                { text: "Какой народ считает священной птицу гагару (творца мира)?", options: ["Кеты", "Ненцы", "Чукчи"], correct: 0, explanation: "Кеты верят, что гагара участвовала в творении мира, достав землю со дна океана." }
+            ]
+        },
+        { // БЛОК 2 (12 вопросов)
+            name: "Блок вопросов 2",
+            questions: [
+                { text: "Как называется мужской головной убор у многих народов Кавказа?", options: ["Тюбетейка", "Папаха", "Малокай"], correct: 1, explanation: "Папаха — символ мужской чести и достоинства на Кавказе." },
+                { text: "Что такое «кумыс»?", options: ["Кисломолочный напиток из кобыльего молока", "Мясной бульон", "Пшеничная лепешка"], correct: 0, explanation: "Кумыс — целебный кисломолочный напиток тюркских и монгольских народов." },
+                { text: "Какой народ России славится производством пуховых платков?", options: ["Чуваши", "Оренбургские казаки", "Марийцы"], correct: 1, explanation: "Оренбургский пуховый платок — всемирно известный промысел." },
+                { text: "Как называется праздник встречи весны у татар и башкир?", options: ["Сабантуй", "Навруз", "Масленица"], correct: 0, explanation: "Сабантуй — праздник плуга, окончания весенних полевых работ." },
+                { text: "У какого народа гость на самом почетном месте — священный обычай?", options: ["Русские", "Чеченцы", "Чукчи"], correct: 1, explanation: "У чеченцев и многих народов Кавказа гостеприимство — священный обычай." },
+                { text: "Как называется традиционный женский головной убор замужних женщин Северного Кавказа?", options: ["Чухта", "Кокошник", "Сарафан"], correct: 0, explanation: "Чухта — головной убор, закрывающий волосы замужней женщины." },
+                { text: "Какое животное — главное в хозяйстве ненцев, чукчей и эвенков?", options: ["Лошадь", "Олень", "Собака"], correct: 1, explanation: "Олень даёт пищу, одежду, жильё и транспорт народам Севера." },
+                { text: "Как называется героический эпос чеченцев и ингушей?", options: ["Нарты", "Илли", "Манас"], correct: 1, explanation: "Илли — героико-эпические песни чеченцев и ингушей о подвигах." },
+                { text: "Что означает обряд «очищения огнём» у народов Сибири?", options: ["Изгнание злых духов", "Свадебное благословение", "Поминальный обряд"], correct: 0, explanation: "Огонь считается священным, очищает от скверны и злых духов." },
+                { text: "Как у народов Дагестана называется совет старейшин?", options: ["Джамаат", "Курултай", "Вече"], correct: 0, explanation: "Джамаат — сельский совет старейшин, решающий вопросы адатом." },
+                { text: "Какой праздник у чувашей связан с поминовением предков?", options: ["Кĕр сари", "Мункун", "Уяв"], correct: 1, explanation: "Мункун — чувашский весенний праздник поминовения предков." },
+                { text: "Что такое «той» у народов Алтая?", options: ["Свадебный или родовой праздник", "Охотничье угодье", "Шаманский бубен"], correct: 0, explanation: "Той — традиционный алтайский праздник с ритуалами и состязаниями." }
+            ]
+        },
+        { // БЛОК 3 (12 вопросов)
+            name: "Блок вопросов 3",
+            questions: [
+                { text: "Как называется татарское и башкирское блюдо из мяса, лапши и картофеля?", options: ["Бешбармак", "Лагман", "Шурпа"], correct: 1, explanation: "Лагман — популярное блюдо у тюркских народов." },
+                { text: "Что такое «ураса»?", options: ["Боевой клич", "Летнее жилище якутов", "Ритуальный танец"], correct: 1, explanation: "Ураса — традиционное летнее жилище якутов из бересты." },
+                { text: "Какой народ называет свой эпос «Калевала»?", options: ["Карелы и финны", "Коми", "Удмурты"], correct: 0, explanation: "Калевала — карело-финский эпос, собранный Элиасом Лённротом." },
+                { text: "Что означает слово «айыы» в якутской культуре?", options: ["Дух зла", "Светлое божество-созидатель", "Шаманский бубен"], correct: 1, explanation: "Айыы — добрые божества-создатели в якутской мифологии." },
+                { text: "Какой музыкальный инструмент является национальным у осетин?", options: ["Домбра", "Хонга (варган)", "Двенадцатиструнная арфа"], correct: 1, explanation: "Хонга — осетинский варган, традиционный инструмент." },
+                { text: "Где находятся «Стоячие камни» (мегалиты) Северного Кавказа?", options: ["В Чечне", "В Архызе (Карачаево-Черкесия)", "В Дагестане"], correct: 1, explanation: "Архыз — место древних аланских мегалитов и святилищ." },
+                { text: "Как называется бурятский праздник почитания Байкала?", options: ["Ёрдынские игры", "Сурхарбан", "Цаган Сар"], correct: 0, explanation: "Ёрдынские игры — древний ритуал на берегу Байкала." },
+                { text: "Какой народ практикует «воздушное захоронение» (на деревьях)?", options: ["Тувинцы", "Ненцы", "Удэгейцы"], correct: 2, explanation: "Удэгейцы помещают тело на деревянный помост для быстрого пути души в верхний мир." },
+                { text: "Как называется традиционное жилище алеутов?", options: ["Улягам", "Яранга", "Чум"], correct: 0, explanation: "Улягам — полуземлянка алеутов из китовых рёбер и дёрна." },
+                { text: "Что такое «куяк» у народов Поволжья?", options: ["Плетёная обувь (лапти)", "Воинский доспех", "Ритуальный сосуд"], correct: 0, explanation: "Куяк — лапти, плетёная обувь из лыка." },
+                { text: "Как называется меховая обувь народов Крайнего Севера?", options: ["Унты", "Торбаса", "Пим"], correct: 0, explanation: "Унты — высокая меховая обувь из оленьего меха." },
+                { text: "Какой головной убор у калмычек называется «калфак»?", options: ["Женский свадебный", "Девичий повседневный", "Траурный"], correct: 0, explanation: "Калфак — женский свадебный головной убор калмычек." }
+            ]
+        },
+        { // БЛОК 4 (12 вопросов)
+            name: "Блок вопросов 4",
+            questions: [
+                { text: "Что такое «строганина»?", options: ["Замороженная рыба тонкими ломтиками", "Вид пляски", "Нож для разделки мяса"], correct: 0, explanation: "Строганина — традиционное блюдо народов Севера из замороженной рыбы или мяса." },
+                { text: "Какой народ носит тюбетейку как мужской головной убор?", options: ["Казаки", "Татары, узбеки, казахи", "Чукчи"], correct: 1, explanation: "Тюбетейка — традиционный головной убор у многих тюркских народов." },
+                { text: "Кто в ненецкой традиции является «хозяином Нижнего мира»?", options: ["Нум", "Нга", "Ямал-Ири"], correct: 1, explanation: "Нга — злое божество, владыка подземного мира у ненцев." },
+                { text: "Как называется праздник марийцев и чувашей с хороводами на священной роще?", options: ["Уяв", "Акатуй", "Шорыкйол"], correct: 0, explanation: "Уяв — весенне-летний праздник с молениями у марийцев." },
+                { text: "Какое блюдо считается национальным в удмуртской кухне?", options: ["Перепечи", "Пельмени", "Табани"], correct: 0, explanation: "Перепечи — открытые ватрушки с начинкой, удмуртское национальное блюдо." },
+                { text: "Как называется героический эпос народов Кавказа (адыгов, осетин, абхазов)?", options: ["Алпамыш", "Нарты", "Манас"], correct: 1, explanation: "Нартский эпос — древнейший эпос народов Кавказа." },
+                { text: "Что такое «кашара» у народов Кавказа?", options: ["Крепость", "Загон для овец", "Вид хлеба"], correct: 1, explanation: "Кашара — загон для овец, часть хозяйственного уклада." },
+                { text: "Кто в удмуртской мифологии является богом грома?", options: ["Инмар", "Керемет", "Вукузё"], correct: 0, explanation: "Инмар — верховный бог-творец удмуртов, бог неба и грома." },
+                { text: "Какой дух в мифологии коми охраняет лес и зверей?", options: ["Вӧрса", "Леший", "Модз"], correct: 0, explanation: "Вӧрса — дух-хозяин леса в мифологии коми." },
+                { text: "Кого в эвенкийской мифологии называют «Харги»?", options: ["Злого духа нижнего мира", "Доброго духа-хранителя", "Духа огня"], correct: 0, explanation: "Харги — злой дух нижнего мира, противник доброго бога Сэвэки." },
+                { text: "Какой народ верит, что мир держится на трёх китах?", options: ["Ненцы", "Чукчи", "Эскимосы (азиатские)"], correct: 2, explanation: "Азиатские эскимосы верят, что мир стоит на трёх китах." },
+                { text: "Кто в абазинской мифологии является хозяйкой вод?", options: ["Амра", "Гванджита", "Сатаней"], correct: 1, explanation: "Гванджита — хозяйка вод в абазинской мифологии." }
+            ]
+        },
+        { // БЛОК 5 (12 вопросов)
+            name: "Блок вопросов 5",
+            questions: [
+                { text: "Какой из праздников является традиционным у чувашей?", options: ["Сабантуй", "Акатуй", "Уяв"], correct: 1, explanation: "Акатуй — чувашский весенний праздник земледелия." },
+                { text: "Что в культуре народов Сибири называется «шаманским древом»?", options: ["Береза", "Лиственница", "Кедр"], correct: 1, explanation: "Лиственница считается священным деревом у многих сибирских шаманов." },
+                { text: "Как называется традиционная русская мужская рубаха с косым воротом?", options: ["Косоворотка", "Туника", "Поддевка"], correct: 0, explanation: "Косоворотка — исконно русская рубаха с воротом на боку." },
+                { text: "Что означает слово «эвенк» в переводе с эвенкийского?", options: ["Охотник", "Человек", "Идущий впереди"], correct: 1, explanation: "Эвенк — «человек», самоназвание этого сибирского народа." },
+                { text: "Какой народ традиционно занимается бортничеством (лесным пчеловодством)?", options: ["Башкиры", "Чукчи", "Карелы"], correct: 0, explanation: "Башкиры — известные пчеловоды, башкирский мёд знаменит." },
+                { text: "Что такое «хакас»?", options: ["Напиток", "Народ Южной Сибири", "Танец"], correct: 1, explanation: "Хакасы — тюркский народ, живущий в Хакасии." },
+                { text: "Как называется женская меховая шапка народов Крайнего Севера?", options: ["Капор", "Капорка", "Кисон"], correct: 2, explanation: "Кисон — меховая шапка ненок и других северных народов." },
+                { text: "Как зовут героя ненецких сказаний, победившего злого духа?", options: ["Явмал", "Сэрне", "Нум"], correct: 0, explanation: "Явмал — герой ненецких сказаний, победитель злого духа." },
+                { text: "Как называется священная гора у бурят (Гэсэриада)?", options: ["Алханай", "Байкал", "Саяны"], correct: 0, explanation: "Алханай — священная гора в Бурятии, место паломничества." },
+                { text: "Какой легендарный богатырь у народов Дагестана победил дракона?", options: ["Камалил", "Аммал-батыр", "Шарвили"], correct: 2, explanation: "Шарвили — главный герой лезгинского эпоса, победитель дракона Аждахара." },
+                { text: "Где, по мансийской легенде, живёт богиня Калтась?", options: ["На небе", "В земле", "В воде"], correct: 0, explanation: "Калтась — небесная богиня, покровительница людей у манси." },
+                { text: "Какой народ верит, что Полярная звезда — «шаманская звезда»?", options: ["Ненцы", "Эвенки", "Чукчи"], correct: 0, explanation: "Ненцы считают Полярную звезду шаманской звездой (Я-тяха)." }
+            ]
+        },
+        { // БЛОК 6 (11 вопросов)
+            name: "Блок вопросов 6",
+            questions: [
+                { text: "Какое дерево считается священным у многих народов Поволжья?", options: ["Дуб", "Береза", "Сосна"], correct: 1, explanation: "Береза — почитаемое дерево у марийцев, чувашей, удмуртов." },
+                { text: "Что такое «кай» в тувинской культуре?", options: ["Горловое пение", "Борьба", "Головной убор"], correct: 0, explanation: "Кай — тувинское горловое пение, шедевр устного наследия ЮНЕСКО." },
+                { text: "Как называется традиционная рыбацкая лодка у народов Камчатки?", options: ["Байдара", "Долбленка", "Каяк"], correct: 0, explanation: "Байдара — легкая лодка из шкур или досок у ительменов и коряков." },
+                { text: "Что означает осетинское слово «фынг»?", options: ["Низкий столик", "Гостевой дом", "Праздничное блюдо"], correct: 0, explanation: "Фынг — низкий трёхногий столик для трапезы у осетин." },
+                { text: "Какой народ отмечает «Вороний день» (Вурна хатл)?", options: ["Ханты и манси", "Чуваши", "Алтайцы"], correct: 0, explanation: "Вурна хатл — весенний праздник у хантов и манси." },
+                { text: "Что в удмуртской кухне называется «пельнянь»?", options: ["Пельмени", "Перепечи", "Табани"], correct: 0, explanation: "Пельнянь — «хлебное ухо», удмуртское название пельменей." },
+                { text: "Кто в якутской мифологии повелитель холода?", options: ["Чысхаан", "Эрлик", "Улуг-Хуртуях"], correct: 0, explanation: "Чысхаан — Бык холода, властелин зимней стужи." },
+                { text: "Мансийская загадка: «В лесу без топора изба построена». Что это?", options: ["Гнездо", "Муравейник", "Берлога"], correct: 1, explanation: "Муравейник — «изба» без инструментов." },
+                { text: "Калмыцкая пословица: «Где много слов, там ...»", options: ["мало дела", "много шума", "нет правды"], correct: 0, explanation: "Пословица призывает к деловитости и сдержанности." },
+                { text: "Алтайская загадка: «Красная девица в землю глядит, косы наружу». Что это?", options: ["Морковь", "Свекла", "Редис"], correct: 0, explanation: "Морковь: красная в земле, зелёная ботва снаружи." },
+                { text: "Татарская загадка: «Без крыльев летит, без ног догоняет». Что это?", options: ["Время", "Мысль", "Слух"], correct: 1, explanation: "Мысль «летит» быстрее ветра и «догоняет» человека." }
+            ]
+        },
+        { // БЛОК 7 (10 вопросов)
+            name: "Блок вопросов 7",
+            questions: [
+                { text: "Как называется камень, брошенный Байкалом вслед дочери Ангаре?", options: ["Шаман-камень", "Камень-великан", "Сокровище Байкала"], correct: 0, explanation: "Шаман-камень — скала в истоке Ангары." },
+                { text: "Какой народ считает нартов своими предками?", options: ["Осетины", "Татары", "Якуты"], correct: 0, explanation: "Нартский эпос — основа мифологии осетин, адыгов, абхазов." },
+                { text: "Как зовут якутского повелителя холода?", options: ["Чысхаан", "Нум", "Куркыль"], correct: 0, explanation: "Чысхаан — Властелин холода, якутский Дед Мороз." },
+                { text: "Как называется карело-финский эпос?", options: ["Калевала", "Кантелетар", "Нарты"], correct: 0, explanation: "Калевала — национальный эпос карелов и финнов." },
+                { text: "Как зовут бурятского героя-богатыря из улигеров?", options: ["Гэсэр", "Манас", "Алпамыш"], correct: 0, explanation: "Абай Гэсэр — главный герой бурятского эпоса." },
+                { text: "Как называются священные камни в саамской традиции?", options: ["Сейды", "Менгиры", "Кромлехи"], correct: 0, explanation: "Сейды — объекты почитания у саамов." },
+                { text: "Как в карельской традиции называют медвежий праздник?", options: ["Кархулан хят", "Медвежий день", "Тойве"], correct: 0, explanation: "Кархулан хят — обрядовый праздник в честь медведя." },
+                { text: "Чеченская пословица: «Не место красит человека, а ...»", options: ["человек место", "дела его", "имя его"], correct: 0, explanation: "О важности личных качеств, а не статуса." },
+                { text: "Какой народ России практикует горловой обряд камлания без бубна?", options: ["Тувинцы", "Якуты", "Алтайцы"], correct: 0, explanation: "Тувинцы используют горловое пение (кай) как часть шаманского обряда." },
+                { text: "Что такое «аргамак» у народов Кавказа?", options: ["Порода лошади", "Боевой топор", "Шаманский жезл"], correct: 0, explanation: "Аргамак — кавказская порода лошадей, ценится за выносливость." }
+            ]
+        }
+    ];
+
+    // Функция перемешивания
+    function shuffleArray(arr) {
+        const shuffled = [...arr];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        return shuffled;
+    }
+
+    function getShuffledQuestionsForBlock(blockIdx) {
+        return shuffleArray(MAIN_BLOCKS_RAW[blockIdx].questions);
+    }
+
+    let currentBlockIndex = null;
+    let currentQuestionsList = null;
+    let currentQuestionIdx = 0;
+    let answerLock = false;
+    const gameContainer = document.getElementById("dynamicContent");
+
+    function escapeHtml(str) {
+        return String(str).replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    function renderMainMenu() {
+        let blocksHtml = `<div class="blocks-grid">`;
+        MAIN_BLOCKS_RAW.forEach((block, idx) => {
+            blocksHtml += `
+                <div class="block-card" data-block-idx="${idx}">
+                    <div class="block-number">${idx+1}</div>
+                    <div class="block-title-large">${block.name}</div>
+                    <div class="block-desc">🎲 ${block.questions.length} вопросов · случайный порядок</div>
+                </div>
+            `;
+        });
+        blocksHtml += `</div>`;
+        gameContainer.innerHTML = `
+            <div style="padding: 20px 20px 10px 20px;">
+                <h2 style="text-align:center; color:#4b2a12;">🗺️ Выберите блок викторины</h2>
+                <p style="text-align:center; color:#5e3c1a;">✨ 80 вопросов о фольклоре, традициях и легендах народов России</p>
+            </div>
+            ${blocksHtml}
+        `;
+        document.querySelectorAll(".block-card").forEach(card => {
+            card.addEventListener("click", (e) => {
+                const idx = parseInt(card.dataset.blockIdx);
+                if (!isNaN(idx)) startBlock(idx);
+            });
+        });
+        currentBlockIndex = null;
+    }
+
+    function startBlock(blockIdx) {
+        currentBlockIndex = blockIdx;
+        currentQuestionsList = getShuffledQuestionsForBlock(blockIdx);
+        currentQuestionIdx = 0;
+        answerLock = false;
+        renderCurrentQuestion();
+    }
+
+    function renderCurrentQuestion() {
+        if (currentBlockIndex === null) return;
+        if (currentQuestionIdx >= currentQuestionsList.length) {
+            renderBlockFinish();
+            return;
+        }
+        const q = currentQuestionsList[currentQuestionIdx];
+        const letters = ["А", "Б", "В", "Г"];
+        let optionsHtml = "";
+        q.options.forEach((opt, idx) => {
+            optionsHtml += `
+                <div class="option-btn" data-opt-index="${idx}">
+                    <span class="option-prefix">${letters[idx]}</span>
+                    <span>${escapeHtml(opt)}</span>
+                </div>
+            `;
+        });
+        const totalInBlock = currentQuestionsList.length;
+        const blockName = MAIN_BLOCKS_RAW[currentBlockIndex].name;
+        const navHtml = `
+            <div class="nav-bar">
+                <button class="back-btn" id="backToMenuBtn">🏠 ← На главную</button>
+                <div class="block-title">${blockName}</div>
+                <div class="question-counter">Вопрос ${currentQuestionIdx+1} / ${totalInBlock}</div>
+            </div>
+            <div class="quiz-area">
+                <div class="question-text">📖 ${escapeHtml(q.text)}</div>
+                <div class="options-list" id="optionsList">
+                    ${optionsHtml}
+                </div>
+            </div>
+        `;
+        gameContainer.innerHTML = navHtml;
+        const btns = document.querySelectorAll(".option-btn");
+        btns.forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                if (answerLock) return;
+                const selected = parseInt(btn.dataset.optIndex);
+                handleAnswerInBlock(selected);
+            });
+        });
+        const backBtn = document.getElementById("backToMenuBtn");
+        if (backBtn) backBtn.addEventListener("click", () => renderMainMenu());
+        answerLock = false;
+    }
+
+    function handleAnswerInBlock(selectedIdx) {
+        if (answerLock) return;
+        answerLock = true;
+        const q = currentQuestionsList[currentQuestionIdx];
+        const isCorrect = (selectedIdx === q.correct);
+        const correctLetter = String.fromCharCode(65 + q.correct);
+        const correctText = q.options[q.correct];
+        let message = isCorrect 
+            ? `✅ Верно! ${correctText}`
+            : `❌ Неверно. Правильный ответ: ${correctLetter}) ${correctText}`;
+        if (q.explanation) {
+            message += `\n\n📖 Пояснение: ${q.explanation}`;
+        }
+        showAnswerModalBlock(isCorrect, message);
+    }
+
+    function showAnswerModalBlock(isCorrect, message) {
+        const modal = document.createElement("div");
+        modal.className = "answer-overlay";
+        const icon = isCorrect ? "🏆✨" : "📖🌿";
+        const title = isCorrect ? "ПРАВИЛЬНО!" : "НЕПРАВИЛЬНО";
+        const bgColor = isCorrect ? "#b9d8b3" : "#f3cfc3";
+        modal.innerHTML = `
+            <div class="answer-card">
+                <div class="answer-icon">${icon}</div>
+                <div class="answer-title" style="color: ${isCorrect ? '#2a6817' : '#b13b2a'}">${title}</div>
+                <div class="answer-message" style="background: ${bgColor};">${escapeHtml(message).replace(/\n/g, '<br>')}</div>
+                <div class="modal-button-group">
+                    <button class="next-button" id="nextInBlockBtn">➡ Следующий вопрос</button>
+                    <button class="menu-button-modal" id="modalMenuBtn">🏠 В главное меню</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        const nextBtn = modal.querySelector("#nextInBlockBtn");
+        const menuBtn = modal.querySelector("#modalMenuBtn");
+        nextBtn.addEventListener("click", () => {
+            modal.remove();
+            currentQuestionIdx++;
+            if (currentQuestionIdx < currentQuestionsList.length) {
+                renderCurrentQuestion();
+            } else {
+                renderBlockFinish();
+            }
+        });
+        menuBtn.addEventListener("click", () => {
+            modal.remove();
+            renderMainMenu();
+        });
+    }
+
+    function renderBlockFinish() {
+        const blockName = MAIN_BLOCKS_RAW[currentBlockIndex].name;
+        const finishHtml = `
+            <div class="nav-bar">
+                <button class="back-btn" id="backToMenuFinishBtn">🏠 ← На главную</button>
+                <div class="block-title">${blockName} · завершён</div>
+            </div>
+            <div class="finish-panel">
+                <div style="font-size: 3rem;">🎉🏅</div>
+                <h2>Блок пройден!</h2>
+                <p>Вы ответили на все ${currentQuestionsList.length} вопросов блока "${blockName}".</p>
+                <button class="restart-btn" id="restartBlockBtn">🔄 Пройти блок заново (с новым порядком)</button>
+                <button class="restart-btn" id="menuFromFinishBtn" style="background:#8b6946;">📖 Другие блоки</button>
+            </div>
+        `;
+        gameContainer.innerHTML = finishHtml;
+        document.getElementById("backToMenuFinishBtn")?.addEventListener("click", () => renderMainMenu());
+        document.getElementById("restartBlockBtn")?.addEventListener("click", () => {
+            startBlock(currentBlockIndex);
+        });
+        document.getElementById("menuFromFinishBtn")?.addEventListener("click", () => renderMainMenu());
+        currentBlockIndex = null;
+    }
+
+    renderMainMenu();
+</script>
+</body>
+</html>
